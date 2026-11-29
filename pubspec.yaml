@@ -1,0 +1,17 @@
+name: portofol_btc_shqip
+description: Portofol Bitcoin (BTC) ne shqip per iOS dhe Android.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  crypto: ^3.0.3
+  flutter_secure_storage: ^9.2.2
+
+flutter:
+  uses-material-design: true
