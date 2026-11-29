@@ -7,7 +7,7 @@ import 'portofoli_btc.dart';
 void main() {
   runApp(const PortofolBtcApp());
 }
-
+final PortofoliBtc _portofoli = PortofoliBtc();
 class PortofolBtcApp extends StatelessWidget {
   const PortofolBtcApp({super.key});
 
