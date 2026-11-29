@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'autorizimi.dart';
 import 'ofruesit_licencuar.dart';
-
+import 'portofoli_btc.dart';
 void main() {
   runApp(const PortofolBtcApp());
 }
