@@ -1,13 +1,15 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'autorizimi.dart';
 import 'ofruesit_licencuar.dart';
 import 'portofoli_btc.dart';
+
 void main() {
   runApp(const PortofolBtcApp());
 }
-final PortofoliBtc _portofoli = PortofoliBtc();
+
 class PortofolBtcApp extends StatelessWidget {
   const PortofolBtcApp({super.key});
 
@@ -30,6 +32,7 @@ class KryefaqjaPortofolit extends StatefulWidget {
 }
 
 class _KryefaqjaPortofolitState extends State<KryefaqjaPortofolit> {
+  final PortofoliBtc _portofoli = PortofoliBtc();
   double? _btcPerEur;
   double? _btcPerChf;
   double? _btcPerUsd;
@@ -72,17 +75,30 @@ class _KryefaqjaPortofolitState extends State<KryefaqjaPortofolit> {
     }
   }
 
+  Future<void> _kopjoAdresen() async {
+    await Clipboard.setData(
+      const ClipboardData(text: PortofoliBtc.adresaMainnetShembull),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Adresa shembull Bitcoin Mainnet u kopjua.')),
+    );
+  }
+
   Future<void> _shfaqKerkesenPerKonfirmim() async {
     final kursiEur = _btcPerEur;
     final vleraEur = kursiEur != null
         ? (0.01 * kursiEur).toStringAsFixed(2)
         : 'në pritje të kursit real';
     final ofruesiParaprak = ofruesitPerShqyrtim.first;
+    final pershkrimiVeprimit = 'Këmbim / IBAN (vetëm shqyrtim paraprak)';
+    final detajetKerkeses =
+        '0.01 BTC (~$vleraEur EUR) • ${ofruesiParaprak.emri} (${ofruesiParaprak.rregullatori})';
 
     final uMiratua = await kerkoMiratimTeVecante(
       context,
       KerkeseAutorizimi(
-        llojiVeprimit: 'Këmbim / IBAN (vetëm shqyrtim paraprak)',
+        llojiVeprimit: pershkrimiVeprimit,
         shuma: '0.01 BTC (përafërsisht $vleraEur EUR)',
         tarifat: 'Varen nga ofruesi i licencuar dhe rrjeti (pa tarifë të fshehur)',
         marresi: '${ofruesiParaprak.emri} (${ofruesiParaprak.rregullatori})',
@@ -93,6 +109,11 @@ class _KryefaqjaPortofolitState extends State<KryefaqjaPortofolit> {
 
     if (!mounted) return;
     setState(() {
+      _portofoli.regjistroShqyrtim(
+        titulli: pershkrimiVeprimit,
+        detajet: detajetKerkeses,
+        uKonfirmua: uMiratua,
+      );
       _statusiVeprimit = uMiratua
           ? 'Miratuar vetëm kjo kërkesë shqyrtimi te ${ofruesiParaprak.rregullatori} (nuk u ekzekutua transaksion i paautorizuar).'
           : 'U anulua nga përdoruesi (asnjë veprim nuk u krye).';
@@ -132,6 +153,19 @@ class _KryefaqjaPortofolitState extends State<KryefaqjaPortofolit> {
                     Text('1 BTC = ${_btcPerChf?.toStringAsFixed(2) ?? '-'} CHF'),
                     Text('1 BTC = ${_btcPerUsd?.toStringAsFixed(2) ?? '-'} USD'),
                   ],
+                  const Divider(height: 20),
+                  const Text(
+                    'Adresa shembull (Bitcoin Mainnet, pa çelës privat):',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  SelectableText(PortofoliBtc.adresaMainnetShembull),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _kopjoAdresen,
+                    icon: const Icon(Icons.copy, size: 18),
+                    label: const Text('Kopjo adresën shembull'),
+                  ),
                 ],
               ),
             ),
@@ -160,6 +194,34 @@ class _KryefaqjaPortofolitState extends State<KryefaqjaPortofolit> {
             onPressed: _shfaqKerkesenPerKonfirmim,
             icon: const Icon(Icons.currency_exchange),
             label: const Text('Shfaq detajet & kërko konfirmim'),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Historiku i shqyrtimit lokal',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  if (_portofoli.historiku.isEmpty)
+                    const Text('Ende nuk është regjistruar asnjë shqyrtim.')
+                  else
+                    ..._portofoli.historiku.map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          '• ${item.uKonfirmua ? "Miratuar (shqyrtim)" : "Anuluar"} — ${item.titulli}\n'
+                          '  ${item.detajet}',
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
