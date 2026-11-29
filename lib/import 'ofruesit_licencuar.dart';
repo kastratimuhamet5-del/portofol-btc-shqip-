@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'autorizimi.dart';
+import 'ofruesit_licencuar.dart';
 
 void main() {
   runApp(const PortofolBtcApp());
@@ -76,6 +77,7 @@ class _KryefaqjaPortofolitState extends State<KryefaqjaPortofolit> {
     final vleraEur = kursiEur != null
         ? (0.01 * kursiEur).toStringAsFixed(2)
         : 'në pritje të kursit real';
+    final ofruesiParaprak = ofruesitPerShqyrtim.first;
 
     final uMiratua = await kerkoMiratimTeVecante(
       context,
@@ -83,16 +85,16 @@ class _KryefaqjaPortofolitState extends State<KryefaqjaPortofolit> {
         llojiVeprimit: 'Këmbim / IBAN (vetëm shqyrtim paraprak)',
         shuma: '0.01 BTC (përafërsisht $vleraEur EUR)',
         tarifat: 'Varen nga ofruesi i licencuar dhe rrjeti (pa tarifë të fshehur)',
-        marresi: 'Ofrues i licencuar i zgjedhur nga përdoruesi',
+        marresi: '${ofruesiParaprak.emri} (${ofruesiParaprak.rregullatori})',
         rezultatiIPritshme:
-            'Shfaqet rregullatori/ofruesi i licencuar; nuk kryhet asnjë pagesë ose transferim pa miratim të veçantë.',
+            'Shfaqet rregullatori (${ofruesiParaprak.rregullatori}) dhe kushtet (${ofruesiParaprak.disponueshmeriaKosove}); nuk kryhet asnjë pagesë ose transferim pa miratim të veçantë.',
       ),
     );
 
     if (!mounted) return;
     setState(() {
       _statusiVeprimit = uMiratua
-          ? 'Miratuar vetëm kjo kërkesë shqyrtimi (nuk u ekzekutua transaksion i paautorizuar).'
+          ? 'Miratuar vetëm kjo kërkesë shqyrtimi te ${ofruesiParaprak.rregullatori} (nuk u ekzekutua transaksion i paautorizuar).'
           : 'U anulua nga përdoruesi (asnjë veprim nuk u krye).';
     });
   }
