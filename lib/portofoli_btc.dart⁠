@@ -1,0 +1,39 @@
+class VeprimPortofoli {
+  final String titulli;
+  final String detajet;
+  final DateTime koha;
+  final bool uKonfirmua;
+
+  const VeprimPortofoli({
+    required this.titulli,
+    required this.detajet,
+    required this.koha,
+    required this.uKonfirmua,
+  });
+}
+
+class PortofoliBtc {
+  // Adrese shembull/testimi per rrjetin Bitcoin Mainnet (pa celes privat).
+  static const String adresaMainnetShembull =
+      'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh';
+
+  final List<VeprimPortofoli> _historiku = [];
+
+  List<VeprimPortofoli> get historiku => List.unmodifiable(_historiku);
+
+  void regjistroShqyrtim({
+    required String titulli,
+    required String detajet,
+    required bool uKonfirmua,
+  }) {
+    _historiku.insert(
+      0,
+      VeprimPortofoli(
+        titulli: titulli,
+        detajet: detajet,
+        koha: DateTime.now(),
+        uKonfirmua: uKonfirmua,
+      ),
+    );
+  }
+}
