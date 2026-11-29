@@ -1,0 +1,32 @@
+class OfruesLicencuar {
+  final String emri;
+  final String rregullatori;
+  final String sherbimi;
+  final String disponueshmeriaKosove;
+
+  const OfruesLicencuar({
+    required this.emri,
+    required this.rregullatori,
+    required this.sherbimi,
+    required this.disponueshmeriaKosove,
+  });
+}
+
+/// Lista e shqyrtimit të ofruesve/rregullatorëve — nuk kryen asnjë veprim
+/// ose transaksion pa miratim të shprehur dhe të veçantë të përdoruesit.
+const List<OfruesLicencuar> ofruesitPerShqyrtim = [
+  OfruesLicencuar(
+    emri: 'Ofrues i rregulluar në BE / EEA (p.sh. MiCA)',
+    rregullatori: 'Autoritet kompetent i BE-së (ESMA / NCA)',
+    sherbimi: 'Këmbim kripto-fiat (EUR) dhe transferim bankar',
+    disponueshmeriaKosove:
+        'Varet nga licencimi, verifikimi KYC dhe kushtet e ofruesit për Kosovën',
+  ),
+  OfruesLicencuar(
+    emri: 'Ofrues i rregulluar në Zvicër (FINMA)',
+    rregullatori: 'FINMA (Zvicër)',
+    sherbimi: 'Këmbim kripto-fiat (CHF/EUR) dhe shërbime portofoli',
+    disponueshmeriaKosove:
+        'Varet nga rregullat e ofruesit dhe verifikimi i llogarisë',
+  ),
+];
